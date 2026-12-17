@@ -15,6 +15,14 @@ val locales = Properties().apply {
 }
 val tokenLectura: String = System.getenv("TOKEN_LECTURA") ?: locales.getProperty("token.lectura") ?: ""
 
+// Número de versión: en GitHub Actions es el número de ejecución, así cada versión es mayor que la anterior
+val versionCi: Int = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+
+// Clave de firma fija (secretos FIRMA_KEYSTORE_B64 y FIRMA_CLAVE), para que cada versión
+// se instale encima de la anterior
+val firmaArchivo: String? = System.getenv("FIRMA_ARCHIVO") ?: locales.getProperty("firma.archivo")
+val firmaClave: String = System.getenv("FIRMA_CLAVE") ?: locales.getProperty("firma.clave") ?: ""
+
 android {
     namespace = "com.losprimitivos.app"
     compileSdk = 35
@@ -23,10 +31,29 @@ android {
         applicationId = "com.losprimitivos.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCi
+        versionName = "0.2.$versionCi"
         buildConfigField("String", "REPO", "\"Cancerbero01/los_primitivos\"")
         buildConfigField("String", "TOKEN_LECTURA", "\"$tokenLectura\"")
+    }
+
+    signingConfigs {
+        if (firmaArchivo != null) {
+            create("colla") {
+                storeFile = file(firmaArchivo!!)
+                storePassword = firmaClave
+                keyAlias = "los-primitivos"
+                keyPassword = firmaClave
+                storeType = "pkcs12"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = if (firmaArchivo != null) signingConfigs.getByName("colla") else signingConfigs.getByName("debug")
+        }
     }
 
     buildFeatures {

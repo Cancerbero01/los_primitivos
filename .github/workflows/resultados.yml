@@ -7,12 +7,17 @@ on:
       - sorteos.json
       - scripts/**
   schedule:
-    # Viernes y domingo a las 08:00 (hora UTC), tras los sorteos de jueves y sábado
-    - cron: "0 8 * * 5,0"
+    # Viernes y domingo a las 07:00 UTC (08:00 en invierno en España),
+    # tras los sorteos de jueves y sábado. Una sola petición a la API por sorteo.
+    - cron: "0 7 * * 5,0"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: resultados
+  cancel-in-progress: false
 
 jobs:
   comprobar:
@@ -22,16 +27,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Descargar resultados que falten
+        # Solo en la ejecución programada o manual, para no gastar peticiones en cada push
+        if: github.event_name != 'push'
+        env:
+          API_LOTERIAS: ${{ secrets.API_LOTERIAS }}
+        run: python scripts/descargar.py
+
       - name: Generar resultados.json
         run: python scripts/comprobar.py
+
       - name: Guardar cambios
         run: |
-          if [ -z "$(git status --porcelain -- resultados.json)" ]; then
+          if [ -z "$(git status --porcelain -- sorteos.json resultados.json)" ]; then
             echo "Sin cambios"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add resultados.json
+          git add sorteos.json resultados.json
           git commit -m "Actualizar resultados"
+          git pull --rebase origin main
           git push
+
+      - name: Avisar si falta algún sorteo
+        # Si falla, GitHub te envía un correo: hay que meter el resultado a mano
+        if: github.event_name == 'schedule'
+        run: python scripts/descargar.py --verificar

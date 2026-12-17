@@ -5,7 +5,10 @@ package com.losprimitivos.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +19,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +30,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,8 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
+import com.losprimitivos.app.data.Actualizador
 import com.losprimitivos.app.data.Repositorio
 import com.losprimitivos.app.logica.Calculos
 import kotlinx.coroutines.launch
@@ -58,7 +66,7 @@ private sealed interface Estado {
 }
 
 @Composable
-fun App(repositorio: Repositorio) {
+fun App(repositorio: Repositorio, actualizador: Actualizador) {
     var estado by remember { mutableStateOf<Estado>(Estado.Cargando) }
     var pestana by rememberSaveable { mutableStateOf(Pestana.INICIO) }
     val scope = rememberCoroutineScope()
@@ -73,6 +81,52 @@ fun App(repositorio: Repositorio) {
         }
     }
     LaunchedEffect(Unit) { recargar() }
+
+    // Actualizaciones de la app desde las releases de GitHub
+    val contexto = LocalContext.current
+    var nueva by remember { mutableStateOf<Actualizador.Version?>(null) }
+    var descargando by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { nueva = actualizador.buscar() }
+
+    nueva?.let { v ->
+        AlertDialog(
+            onDismissRequest = { if (!descargando) nueva = null },
+            title = { Text("Hay una versión nueva") },
+            text = {
+                if (descargando) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(24.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text("Descargando…")
+                    }
+                } else {
+                    Text("${v.nombre}. ¿Quieres instalarla ahora?")
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !descargando,
+                    onClick = {
+                        scope.launch {
+                            descargando = true
+                            val apk = runCatching { actualizador.descargar(v) }
+                            descargando = false
+                            apk.onSuccess { archivo ->
+                                if (!actualizador.instalar(archivo)) {
+                                    Toast.makeText(contexto, "Permite instalar apps desde Los primitivos y vuelve a pulsar Actualizar", Toast.LENGTH_LONG).show()
+                                }
+                            }.onFailure {
+                                Toast.makeText(contexto, "No se pudo descargar: ${it.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                ) { Text("Actualizar") }
+            },
+            dismissButton = {
+                TextButton(enabled = !descargando, onClick = { nueva = null }) { Text("Más tarde") }
+            },
+        )
+    }
 
     Scaffold(
         topBar = {

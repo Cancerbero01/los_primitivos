@@ -2,12 +2,16 @@ name: App Android
 
 on:
   push:
+    branches: [main]
     paths:
       - app/**
       - "*.gradle.kts"
       - gradle.properties
       - .github/workflows/app.yml
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   compilar:
@@ -21,14 +25,36 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+
       - name: Tests de Calculos
         run: gradle :app:testDebugUnitTest --no-daemon
-      - name: Compilar APK
+
+      - name: Preparar la firma
+        env:
+          FIRMA_KEYSTORE_B64: ${{ secrets.FIRMA_KEYSTORE_B64 }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          if [ -z "$FIRMA_KEYSTORE_B64" ] || [ -z "$FIRMA_CLAVE" ]; then
+            echo "::error::Faltan los secretos FIRMA_KEYSTORE_B64 y/o FIRMA_CLAVE"
+            exit 1
+          fi
+          echo "$FIRMA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma.p12"
+
+      - name: Compilar APK firmado
         env:
           TOKEN_LECTURA: ${{ secrets.TOKEN_LECTURA }}
-        run: gradle :app:assembleDebug --no-daemon
-      - name: Publicar APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: los-primitivos-apk
-          path: app/build/outputs/apk/debug/*.apk
+          FIRMA_ARCHIVO: ${{ runner.temp }}/firma.p12
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Publicar la versión (la app la encuentra sola)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="los-primitivos-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          gh release create "build-${{ github.run_number }}" "$APK" \
+            --repo "${{ github.repository }}" \
+            --title "Versión 0.2.${{ github.run_number }}" \
+            --notes "Compilada desde ${{ github.sha }}"

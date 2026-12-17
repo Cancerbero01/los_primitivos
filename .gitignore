@@ -20,3 +20,6 @@ captures/
 *.apk
 *.keystore
 *.jks
+
+# Clave de firma de la app: NUNCA subir (guárdala también en un sitio seguro)
+firma/
