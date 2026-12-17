@@ -9,3 +9,14 @@ local.properties
 __pycache__/
 *.pyc
 .venv/
+
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+captures/
+*.apk
+*.keystore
+*.jks

@@ -26,5 +26,15 @@
     { "id": "j4", "nombre": "Gorka", "apodo": "Gorkia", "activo_desde": "2026-12-17" },
     { "id": "j5", "nombre": "Alberto", "apodo": "Cap Pedales", "activo_desde": "2026-12-17" }
   ],
-  "movimientos": []
+  "movimientos": [],
+  "condiciones": [
+    "Participantes. La colla «Los primitivos» la forman Marcos, Miguel Ángel, Roberto, Gorka y Alberto.",
+    "Reparto. Los cinco participamos a partes iguales, un 20 % cada uno, en todas las apuestas que juega la colla y en todos sus premios, sin importar quién haya validado el boleto.",
+    "Juego. La colla juega a La Primitiva los jueves y los sábados, con las combinaciones que figuran en la app. Cualquier cambio de combinación lo acordamos entre todos.",
+    "Titular. [POR DECIDIR] valida las apuestas y cobra los premios en nombre de todos, y se compromete a ingresarlos en el fondo común.",
+    "Fondo común. Todas las aportaciones y todos los premios van al fondo. Del fondo se pagan las apuestas y las cenas. Solo el administrador registra los movimientos y hace las regularizaciones.",
+    "Saldo negativo. Si un participante se queda sin saldo, el fondo cubre su parte y sigue participando al 20 %. Lo que debe se descuenta de su siguiente aportación.",
+    "Premios importantes. Si un premio supera [IMPORTE POR DECIDIR] €, decidimos entre todos si se reparte o se queda en el fondo. A efectos fiscales, el premio se declara como compartido entre los cinco a partes iguales.",
+    "Salida de la colla. [POR DECIDIR: aviso previo y qué parte del fondo recupera quien se va]."
+  ]
 }
