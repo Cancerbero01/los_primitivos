@@ -5,7 +5,92 @@
       "fecha": "2026-12-17",
       "num_apuestas": 5,
       "coste": 5.0,
-      "estado": "pendiente_resultado"
+      "combinacion": [
+        15,
+        19,
+        24,
+        25,
+        41,
+        46
+      ],
+      "complementario": 13,
+      "reintegro": 2,
+      "reintegro_acertado": false,
+      "importe_reintegro": 0.0,
+      "apuestas": [
+        {
+          "apuesta": [
+            6,
+            9,
+            22,
+            29,
+            40,
+            47
+          ],
+          "aciertos": 0,
+          "complementario": false,
+          "categoria": null,
+          "premio": null
+        },
+        {
+          "apuesta": [
+            4,
+            19,
+            20,
+            23,
+            28,
+            36
+          ],
+          "aciertos": 1,
+          "complementario": false,
+          "categoria": null,
+          "premio": null
+        },
+        {
+          "apuesta": [
+            9,
+            12,
+            23,
+            36,
+            38,
+            41
+          ],
+          "aciertos": 1,
+          "complementario": false,
+          "categoria": null,
+          "premio": null
+        },
+        {
+          "apuesta": [
+            8,
+            9,
+            10,
+            13,
+            18,
+            22
+          ],
+          "aciertos": 0,
+          "complementario": true,
+          "categoria": null,
+          "premio": null
+        },
+        {
+          "apuesta": [
+            13,
+            20,
+            23,
+            41,
+            43,
+            44
+          ],
+          "aciertos": 1,
+          "complementario": true,
+          "categoria": null,
+          "premio": null
+        }
+      ],
+      "premio_total": 0.0,
+      "estado": "completo"
     }
   ]
 }
