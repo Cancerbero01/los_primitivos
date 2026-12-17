@@ -1,0 +1,38 @@
+{
+  "config": {
+    "juego": "primitiva",
+    "precio_apuesta": 1.00,
+    "joker": false,
+    "inicio": "2026-09-17"
+  },
+  "boletos": [
+    {
+      "desde": "2026-09-17",
+      "tipo": "sencilla",
+      "reintegro": 1,
+      "apuestas": [
+        [6, 9, 22, 29, 40, 47],
+        [4, 19, 20, 23, 28, 36],
+        [9, 12, 23, 36, 38, 41],
+        [8, 9, 10, 13, 18, 22],
+        [13, 20, 23, 41, 43, 44]
+      ],
+      "resguardo": {
+        "sorteos": [
+          { "numero": 112, "fecha": "2026-09-17" },
+          { "numero": 113, "fecha": "2026-09-19" }
+        ],
+        "importe": 10.00,
+        "localidad": "Alicante"
+      }
+    }
+  ],
+  "jugadores": [
+    { "id": "j1", "nombre": "Marcos", "apodo": "El Joker", "activo_desde": "2026-09-17" },
+    { "id": "j2", "nombre": "Miguel Ángel", "apodo": "El Rejpker", "activo_desde": "2026-09-17" },
+    { "id": "j3", "nombre": "Roberto", "apodo": "Rupert", "activo_desde": "2026-09-17" },
+    { "id": "j4", "nombre": "Gorka", "apodo": "Gorkia", "activo_desde": "2026-09-17" },
+    { "id": "j5", "nombre": "Alberto", "apodo": "Cap Pedales", "activo_desde": "2026-09-17" }
+  ],
+  "movimientos": []
+}

@@ -1,0 +1,11 @@
+# Secretos: nunca subir
+contra_token_gitHub.txt
+*token*
+*.txt
+local.properties
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
