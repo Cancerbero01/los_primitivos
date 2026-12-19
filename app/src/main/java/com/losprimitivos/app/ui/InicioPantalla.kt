@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.losprimitivos.app.data.Boleto
 import com.losprimitivos.app.data.Sorteo
 import com.losprimitivos.app.logica.Calculos
 
@@ -79,6 +80,10 @@ fun InicioPantalla(calc: Calculos) {
             }
         }
 
+        calc.boletoVigente(calc.hoy)?.let { boleto ->
+            item { NumerosTarjeta(boleto) }
+        }
+
         item {
             Text("Por jugador", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
         }
@@ -108,6 +113,29 @@ fun InicioPantalla(calc: Calculos) {
                     Text(euros(acumulado), color = colorImporte(acumulado), fontWeight = FontWeight.Bold)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NumerosTarjeta(b: Boleto) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Nuestros números", style = MaterialTheme.typography.titleSmall)
+            b.apuestas.forEachIndexed { i, a ->
+                Text(
+                    "${i + 1}.  " + a.joinToString("  ") { it.toString().padStart(2, '0') },
+                    fontFamily = FontFamily.Monospace,
+                )
+            }
+            b.reintegro?.let {
+                Text("Reintegro: $it", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                "Jugamos jueves y sábado · desde el ${fechaCorta(b.desde)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

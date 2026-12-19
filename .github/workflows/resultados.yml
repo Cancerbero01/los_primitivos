@@ -7,9 +7,10 @@ on:
       - sorteos.json
       - scripts/**
   schedule:
-    # Viernes y domingo a las 07:00 UTC (08:00 en invierno en España),
-    # tras los sorteos de jueves y sábado. Una sola petición a la API por sorteo.
-    - cron: "0 7 * * 5,0"
+    # Todos los días a las 07:00 UTC (08:00 en invierno en España). La fuente
+    # (lotoideas) es gratis y se actualiza a mano, así que se mira a diario
+    # hasta que aparezca el sorteo.
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,10 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Descargar resultados que falten
-        # Solo en la ejecución programada o manual, para no gastar peticiones en cada push
         if: github.event_name != 'push'
-        env:
-          API_LOTERIAS: ${{ secrets.API_LOTERIAS }}
         run: python scripts/descargar.py
 
       - name: Generar resultados.json
@@ -40,7 +38,8 @@ jobs:
 
       - name: Guardar cambios
         run: |
-          if [ -z "$(git status --porcelain -- sorteos.json resultados.json)" ]; then
+          # Si solo cambia la fecha "generado" no se guarda (evita un commit diario)
+          if git diff --quiet -I '"generado"' -- sorteos.json resultados.json; then
             echo "Sin cambios"
             exit 0
           fi

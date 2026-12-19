@@ -1,102 +1,62 @@
-"""Descarga de loteriasapi.com los resultados que faltan en sorteos.json.
+"""Rellena en sorteos.json los resultados que faltan, a partir del histórico
+público de lotoideas.com (hoja de Google publicada en CSV; gratis y sin clave).
 
-- Necesita la variable de entorno API_LOTERIAS (secreto de GitHub). Sin ella no hace nada.
-- Plan gratuito: 50 peticiones EN TOTAL. Por eso pide como mucho MAX_PETICIONES
-  por ejecución y solo los sorteos que faltan (o a los que les falta el importe
-  de un premio que nos ha tocado).
+- Solo trae la combinación, el complementario y el reintegro: NO trae importes
+  de premios. Si nos toca algo de 1ª a 4ª, el importe hay que meterlo a mano
+  (la 5ª son 8 EUR fijos).
 - Los resultados metidos a mano en sorteos.json nunca se sobrescriben.
+- lotoideas actualiza a mano y puede tardar algún día; por eso el workflow se
+  ejecuta a diario y --verificar deja un margen de DIAS_MARGEN días.
 
 Uso:
   python scripts/descargar.py              # descarga lo que falte
-  python scripts/descargar.py --verificar  # falla si falta algún sorteo de días anteriores
+  python scripts/descargar.py --verificar  # falla si falta algún sorteo antiguo
 """
 import argparse
+import csv
+import io
 import json
-import os
-import re
 import sys
-import urllib.error
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comprobar import RAIZ, apuestas_de, boleto_vigente, categoria, fechas_de_sorteo, leer  # noqa: E402
+from comprobar import RAIZ, boleto_vigente, fechas_de_sorteo, leer  # noqa: E402
 
-API = "https://api.loteriasapi.com/api/v1/results/primitiva/date/{}"
-MAX_PETICIONES = 2
-
-
-def importe(texto):
-    """'125.000,00 €' -> 125000.0"""
-    limpio = re.sub(r"[^\d,]", "", texto or "").replace(",", ".")
-    return float(limpio) if limpio else None
+# Pestaña "2013 en adelante" del histórico de lotoideas.com
+CSV = ("https://docs.google.com/spreadsheets/d/e/2PACX-1vTov1BuA0nkVGTS48arpPFkc9cG7B40Xi3BfY6iqcWTrMwCBg5b50"
+       "-WwvnvaR6mxvFHbDBtYFKg5IsJ/pub?gid=1&single=true&output=csv")
+DIAS_MARGEN = 3
 
 
-def categoria_de(nombre):
-    """Traduce el nombre de categoría de la API a nuestras categorías 1..5."""
-    n = re.sub(r"\d+\s*ª", "", (nombre or "").lower())  # quita el ordinal "2ª"
-    if "especial" in n or "reintegro" in n:
-        return None
-    m = re.search(r"(\d)", n)
-    if not m:
-        return None
-    aciertos = int(m.group(1))
-    if aciertos == 5:
-        return "2" if re.search(r"\+\s*c|compl", n) else "3"
-    return {6: "1", 4: "4", 3: "5"}.get(aciertos)
-
-
-def pedir(fecha, clave):
-    req = urllib.request.Request(
-        API.format(fecha.isoformat()),
-        headers={"X-API-Key": clave, "Accept": "application/json",
-                 "User-Agent": "los-primitivos/1.0 (GitHub Actions)"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            cuerpo = json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        if e.code == 402:
-            print("::warning::Se han agotado las peticiones gratuitas de loteriasapi.com")
-            return None
-        raise
-    d = cuerpo.get("data")
-    if isinstance(d, list):
-        d = d[0] if d else None
-    if not d or not d.get("combination") or d.get("status") not in (None, "COMPLETED"):
-        return None
-
-    extra = d.get("resultData") or {}
-    sorteo = {
-        "fecha": fecha.isoformat(),
-        "combinacion": sorted(int(x) for x in d["combination"]),
-        "complementario": int(extra["complementario"]),
-        "reintegro": int(extra["reintegro"]),
-        "fuente": "loteriasapi",
-    }
-    premios = {}
-    for p in d.get("prizes") or []:
-        cat = categoria_de(p.get("categoryName"))
-        valor = importe(p.get("formattedPrize"))
-        if cat and cat != "5" and valor:
-            premios[cat] = valor
-    if premios:
-        sorteo["premios"] = premios
-    return sorteo
-
-
-def necesita_importes(sorteo, boleto):
-    """True si nos ha tocado algo de 1ª a 4ª y no tenemos el importe."""
-    ganadora = set(sorteo["combinacion"])
-    premios = sorteo.get("premios") or {}
-    for a in apuestas_de(boleto):
-        cat = categoria(len(ganadora.intersection(a)), sorteo["complementario"] in a)
-        if cat and cat != "5" and cat not in premios:
-            return True
-    return False
+def descargar_historico():
+    """Devuelve {fecha_iso: sorteo} con lo que publica lotoideas."""
+    req = urllib.request.Request(CSV, headers={"User-Agent": "los-primitivos/1.0 (GitHub Actions)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        texto = r.read().decode("utf-8-sig")
+    sorteos = {}
+    for fila in csv.reader(io.StringIO(texto)):
+        # FECHA, N1..N6, COMP., R., JOKER
+        try:
+            f = datetime.strptime(fila[0].strip(), "%d/%m/%Y").date()
+            nums = [int(x) for x in fila[1:7]]
+            comp, reint = int(fila[7]), int(fila[8])
+        except (ValueError, IndexError):
+            continue  # cabecera o fila incompleta
+        if len(set(nums)) != 6 or not all(1 <= n <= 49 for n in nums) or not 0 <= reint <= 9:
+            print(f"::warning::Fila rara en lotoideas, ignorada: {fila}")
+            continue
+        sorteos[f.isoformat()] = {
+            "fecha": f.isoformat(),
+            "combinacion": sorted(nums),
+            "complementario": comp,
+            "reintegro": reint,
+            "fuente": "lotoideas",
+        }
+    if not sorteos:
+        raise SystemExit("::error::El CSV de lotoideas no trae ningún sorteo: ¿ha cambiado de formato?")
+    return sorteos
 
 
 def guardar(arch, por_fecha):
@@ -114,7 +74,6 @@ def main():
     p.add_argument("--verificar", action="store_true")
     args = p.parse_args()
 
-    clave = os.environ.get("API_LOTERIAS", "").strip()
     datos = leer("datos.json")
     arch = leer("sorteos.json", {"sorteos": []})
     por_fecha = {s["fecha"]: s for s in arch["sorteos"]}
@@ -122,7 +81,7 @@ def main():
     hoy = date.today()
 
     if args.verificar:
-        faltan = [f.isoformat() for f in fechas_de_sorteo(inicio, hoy - timedelta(days=1))
+        faltan = [f.isoformat() for f in fechas_de_sorteo(inicio, hoy - timedelta(days=DIAS_MARGEN))
                   if boleto_vigente(datos["boletos"], f) and f.isoformat() not in por_fecha]
         if faltan:
             print(f"::error::Faltan resultados de: {', '.join(faltan)}. Mételos a mano en sorteos.json.")
@@ -130,34 +89,22 @@ def main():
         print("Todos los sorteos anteriores tienen resultado.")
         return
 
-    if not clave:
-        print("::warning::No hay secreto API_LOTERIAS: no se descarga nada.")
+    pendientes = [f for f in fechas_de_sorteo(inicio, hoy)
+                  if boleto_vigente(datos["boletos"], f) and f.isoformat() not in por_fecha]
+    if not pendientes:
+        print("No falta ningún sorteo.")
         return
 
-    peticiones = 0
-    for f in fechas_de_sorteo(inicio, hoy):
-        boleto = boleto_vigente(datos["boletos"], f)
-        if not boleto:
-            continue
-        actual = por_fecha.get(f.isoformat())
-        if actual and not necesita_importes(actual, boleto):
-            continue
-        if peticiones >= MAX_PETICIONES:
-            print("Límite de peticiones por ejecución alcanzado; el resto, en la próxima.")
-            break
-        peticiones += 1
-        nuevo = pedir(f, clave)
-        if not nuevo:
-            print(f"{f}: todavía sin resultado en la API")
-        elif actual is None:
+    historico = descargar_historico()
+    for f in pendientes:
+        nuevo = historico.get(f.isoformat())
+        if nuevo:
             por_fecha[f.isoformat()] = nuevo
             print(f"{f}: resultado descargado")
-        elif nuevo.get("premios"):
-            actual["premios"] = {**nuevo["premios"], **(actual.get("premios") or {})}
-            print(f"{f}: importes de premios descargados")
+        else:
+            print(f"{f}: todavía no está en lotoideas")
 
     guardar(arch, por_fecha)
-    print(f"Peticiones usadas en esta ejecución: {peticiones}")
 
 
 if __name__ == "__main__":
