@@ -4,6 +4,7 @@
     { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j1", "importe": 20.00, "concepto": "Aportación de PRUEBA (borrar)" },
     { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j2", "importe": 10.00, "concepto": "Aportación de PRUEBA (borrar)" },
     { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j3", "importe": 20.00, "concepto": "Aportación de PRUEBA (borrar)" },
-    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j4", "importe": 5.00, "concepto": "Aportación de PRUEBA (borrar)" }
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j4", "importe": 5.00, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-19", "tipo": "aportacion", "jugador": "j1", "importe": 10.00, "concepto": "marcos" }
   ]
 }
