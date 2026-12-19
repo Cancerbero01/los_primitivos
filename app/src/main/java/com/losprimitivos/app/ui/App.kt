@@ -32,6 +32,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -137,16 +140,26 @@ fun App(repositorio: Repositorio, actualizador: Actualizador) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Verde,
+                    titleContentColor = Color.White,
+                    actionIconContentColor = Color.White,
+                ),
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = Color.White) {
                 Pestana.entries.forEach { p ->
                     NavigationBarItem(
                         selected = p == pestana,
                         onClick = { pestana = p },
                         icon = { Icon(p.icono, contentDescription = null) },
                         label = { Text(p.titulo) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = VerdeOscuro,
+                            selectedTextColor = VerdeOscuro,
+                            indicatorColor = VerdeClaro,
+                        ),
                     )
                 }
             }
