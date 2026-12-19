@@ -58,3 +58,13 @@ jobs:
             --repo "${{ github.repository }}" \
             --title "Versión 0.2.${{ github.run_number }}" \
             --notes "Compilada desde ${{ github.sha }}"
+
+      - name: Borrar las versiones anteriores (solo se queda la última)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '.[].tagName' \
+            | grep '^build-' | grep -vx "build-${{ github.run_number }}" \
+            | while read -r tag; do
+                gh release delete "$tag" --repo "${{ github.repository }}" --cleanup-tag --yes
+              done
