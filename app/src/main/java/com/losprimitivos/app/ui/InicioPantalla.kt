@@ -106,14 +106,30 @@ fun InicioPantalla(calc: Calculos) {
         }
         items(semana.sorteos) { SorteoTarjeta(it) }
 
-        item { Titulo("Por jugador") }
+        item { Titulo("Jugadores · balance de la semana") }
         item {
             Tarjeta {
                 calc.datos.jugadores.forEachIndexed { i, j ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp), color = GrisBola)
                     val v = semana.porJugador[j.id] ?: 0.0
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(nombreJugador(j), modifier = Modifier.weight(1f))
+                    val pagado = calc.pagadoHasta(j.id)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(nombreJugador(j))
+                            Text(
+                                when {
+                                    pagado.deuda > 0.004 -> "Debe ${euros(pagado.deuda)}"
+                                    pagado.fecha != null -> "Pagado hasta el ${fechaCorta(pagado.fecha)}"
+                                    else -> "Sin saldo"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = when {
+                                    pagado.deuda > 0.004 -> Rojo
+                                    pagado.fecha != null && !pagado.fecha.isBefore(calc.hoy.plusWeeks(2)) -> Verde
+                                    else -> Naranja
+                                },
+                            )
+                        }
                         Text(euros(v), color = colorImporte(v), fontWeight = FontWeight.Medium)
                     }
                 }

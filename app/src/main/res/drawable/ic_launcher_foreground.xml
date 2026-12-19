@@ -1,15 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono provisional: una bola de lotería con una P. Se puede cambiar por el diseño definitivo. -->
+<!-- Icono: un primitivo (melena, ceja única y barba) con una bola de lotería.
+     Todo dentro de la zona segura del icono adaptativo (círculo de 66dp centrado). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Melena (detrás de la cara), con mechones de punta -->
+    <path
+        android:fillColor="#5D4037"
+        android:pathData="M30,60 C27,44 33,30 44,27 L42,21 L50,25 L54,18 L58,25 L66,21 L64,27 C75,30 81,44 78,60 C74,66 34,66 30,60 Z" />
+
+    <!-- Cara -->
+    <path
+        android:fillColor="#F1C27D"
+        android:pathData="M37,57a17,19 0 1,0 34,0a17,19 0 1,0 -34,0z" />
+
+    <!-- Flequillo -->
+    <path
+        android:fillColor="#5D4037"
+        android:pathData="M36,52 C36,40 44,34 54,34 C64,34 72,40 72,52 L68,44 L64,49 L60,42 L56,48 L52,41 L48,48 L44,43 L40,49 Z" />
+
+    <!-- Ceja única -->
+    <path
+        android:fillColor="#3E2723"
+        android:pathData="M41,53 C47,50 61,50 67,53 L66,57 C60,54.5 48,54.5 42,57 Z" />
+
+    <!-- Ojos -->
+    <path
+        android:fillColor="#3E2723"
+        android:pathData="M45,60.5a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z M58,60.5a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z" />
+
+    <!-- Nariz -->
+    <path
+        android:fillColor="#D9A066"
+        android:pathData="M49.5,66a4.5,3.5 0 1,0 9,0a4.5,3.5 0 1,0 -9,0z" />
+
+    <!-- Barba con puntas -->
+    <path
+        android:fillColor="#5D4037"
+        android:pathData="M37,63 C37,71 40,77 44,81 L47,78 L50,84 L54,80 L58,84 L61,78 L64,81 C68,77 71,71 71,63 C66,69 60,71 54,71 C48,71 42,69 37,63 Z" />
+
+    <!-- Boca -->
+    <path
+        android:fillColor="#3E2723"
+        android:pathData="M49,73 Q54,78 59,73 Q54,75 49,73 Z" />
+
+    <!-- Bola de lotería con un 7 -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,54a26,26 0 1,0 52,0a26,26 0 1,0 -52,0z" />
+        android:strokeColor="#FFC107"
+        android:strokeWidth="2"
+        android:pathData="M66,76a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" />
     <path
         android:fillColor="#2E7D32"
-        android:fillType="evenOdd"
-        android:pathData="M44,40L55,40A9,9 0 0,1 55,58L50,58L50,68L44,68Z M50,45L54.5,45A4,4 0 0,1 54.5,53L50,53Z" />
+        android:pathData="M72,70.5 L80.5,70.5 L80.5,72.5 L76,82 L73,82 L77.3,73 L72,73 Z" />
 </vector>

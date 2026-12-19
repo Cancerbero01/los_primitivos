@@ -26,7 +26,12 @@
     { "id": "j4", "nombre": "Gorka", "apodo": "Gorkia", "activo_desde": "2026-12-17" },
     { "id": "j5", "nombre": "Alberto", "apodo": "Cap Pedales", "activo_desde": "2026-12-17" }
   ],
-  "movimientos": [],
+  "movimientos": [
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j1", "importe": 20.0, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j2", "importe": 10.0, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j3", "importe": 20.0, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j4", "importe": 5.0, "concepto": "Aportación de PRUEBA (borrar)" }
+  ],
   "condiciones": [
     "Participantes. La colla «Los primitivos» la forman Marcos, Miguel Ángel, Roberto, Gorka y Alberto.",
     "Reparto. Los cinco participamos a partes iguales, un 20 % cada uno, en todas las apuestas que juega la colla y en todos sus premios, sin importar quién haya validado el boleto.",
