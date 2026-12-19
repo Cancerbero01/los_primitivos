@@ -19,6 +19,22 @@ object Parser {
     private fun JSONArray.enteros(): List<Int> = (0 until length()).map { getInt(it) }
     private fun JSONArray.textos(): List<String> = (0 until length()).map { getString(it) }
 
+    private fun movimientosDe(a: JSONArray?): List<Movimiento> = a?.objetos()?.map { m ->
+        Movimiento(
+            fecha = fecha(m.getString("fecha")),
+            tipo = m.getString("tipo"),
+            jugador = m.texto("jugador"),
+            importe = m.getDouble("importe"),
+            concepto = m.texto("concepto"),
+        )
+    } ?: emptyList()
+
+    /** movimientos.json: { "movimientos": [ ... ] } */
+    fun movimientos(texto: String?): List<Movimiento> {
+        if (texto.isNullOrBlank()) return emptyList()
+        return movimientosDe(JSONObject(texto).optJSONArray("movimientos"))
+    }
+
     fun datos(texto: String): Datos {
         val o = JSONObject(texto)
         val c = o.getJSONObject("config")
@@ -44,15 +60,8 @@ object Parser {
             )
         }
 
-        val movimientos = o.optJSONArray("movimientos")?.objetos()?.map { m ->
-            Movimiento(
-                fecha = fecha(m.getString("fecha")),
-                tipo = m.getString("tipo"),
-                jugador = m.texto("jugador"),
-                importe = m.getDouble("importe"),
-                concepto = m.texto("concepto"),
-            )
-        } ?: emptyList()
+        // Antiguo: movimientos dentro de datos.json. Ahora van en movimientos.json.
+        val movimientos = movimientosDe(o.optJSONArray("movimientos"))
 
         val condiciones = o.optJSONArray("condiciones")?.textos() ?: emptyList()
 

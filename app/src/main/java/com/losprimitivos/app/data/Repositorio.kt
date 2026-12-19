@@ -10,8 +10,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Lee datos.json y resultados.json del repositorio privado de GitHub con el
- * token de solo lectura. Guarda una copia para poder abrir la app sin conexión.
+ * Lee datos.json, movimientos.json y resultados.json del repositorio privado de
+ * GitHub con el token de solo lectura. Guarda una copia para poder abrir la app
+ * sin conexión.
  */
 class Repositorio(context: Context) {
 
@@ -19,27 +20,43 @@ class Repositorio(context: Context) {
 
     private val carpeta = context.filesDir
 
+    private fun combinar(datos: String, movimientos: String?): Datos {
+        val d = Parser.datos(datos)
+        return d.copy(movimientos = d.movimientos + Parser.movimientos(movimientos))
+    }
+
+    private fun copia(nombre: String): String? =
+        File(carpeta, nombre).takeIf { it.exists() }?.readText()
+
     suspend fun cargar(): Result<Carga> = withContext(Dispatchers.IO) {
         runCatching {
             try {
                 val datos = descargar("datos.json")
                     ?: throw IOException("No se encuentra datos.json en el repositorio")
+                val movimientos = descargar("movimientos.json")
                 val resultados = descargar("resultados.json")
-                val carga = Carga(Parser.datos(datos), Parser.sorteos(resultados), desdeCache = false)
+                val carga = Carga(combinar(datos, movimientos), Parser.sorteos(resultados), desdeCache = false)
                 File(carpeta, "datos.json").writeText(datos)
+                if (movimientos != null) File(carpeta, "movimientos.json").writeText(movimientos)
                 if (resultados != null) File(carpeta, "resultados.json").writeText(resultados)
                 carga
             } catch (e: Exception) {
-                val copiaDatos = File(carpeta, "datos.json")
-                if (!copiaDatos.exists()) throw e
-                val copiaResultados = File(carpeta, "resultados.json")
+                val copiaDatos = copia("datos.json") ?: throw e
                 Carga(
-                    Parser.datos(copiaDatos.readText()),
-                    Parser.sorteos(if (copiaResultados.exists()) copiaResultados.readText() else null),
+                    combinar(copiaDatos, copia("movimientos.json")),
+                    Parser.sorteos(copia("resultados.json")),
                     desdeCache = true,
                 )
             }
         }
+    }
+
+    /**
+     * Los movimientos de movimientos.json tal como están AHORA en GitHub (sin copia
+     * local), para que el administrador no pise lo que haya metido otro.
+     */
+    suspend fun movimientosActuales(): List<Movimiento> = withContext(Dispatchers.IO) {
+        Parser.movimientos(descargar("movimientos.json"))
     }
 
     private fun descargar(ruta: String): String? {

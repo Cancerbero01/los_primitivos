@@ -1,7 +1,8 @@
 """Genera resultados.json comparando nuestras apuestas con los sorteos.
 
 Entradas (en la raíz del repositorio):
-  datos.json    -> config, boletos, jugadores, movimientos (lo edita el administrador)
+  datos.json    -> config, boletos y jugadores (lo edita el administrador)
+  (movimientos.json, con las aportaciones y gastos del fondo, solo lo usa la app)
   sorteos.json  -> combinación ganadora de cada sorteo (la añade el administrador
                    o, en el futuro, una fuente automática)
 Salida:

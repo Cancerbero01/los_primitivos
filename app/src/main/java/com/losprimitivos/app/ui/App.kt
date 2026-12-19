@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Edit
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -60,6 +62,7 @@ private enum class Pestana(val titulo: String, val icono: ImageVector) {
     FONDO("Fondo", Icons.AutoMirrored.Filled.List),
     PAGADO("Pagado", Icons.Filled.DateRange),
     ACERCA("Acerca de", Icons.Filled.Info),
+    ADMIN("Administrador", Icons.Filled.Edit), // no va en la barra de abajo: se entra con el lápiz
 }
 
 private sealed interface Estado {
@@ -72,6 +75,8 @@ private sealed interface Estado {
 fun App(repositorio: Repositorio, actualizador: Actualizador) {
     var estado by remember { mutableStateOf<Estado>(Estado.Cargando) }
     var pestana by rememberSaveable { mutableStateOf(Pestana.INICIO) }
+    // El botón "atrás" saca de Administrador en vez de cerrar la app
+    BackHandler(enabled = pestana == Pestana.ADMIN) { pestana = Pestana.INICIO }
     val scope = rememberCoroutineScope()
 
     val recargar: () -> Unit = {
@@ -136,6 +141,9 @@ fun App(repositorio: Repositorio, actualizador: Actualizador) {
             TopAppBar(
                 title = { Text(if (pestana == Pestana.INICIO) "Los primitivos" else pestana.titulo) },
                 actions = {
+                    IconButton(onClick = { pestana = Pestana.ADMIN }) {
+                        Icon(Icons.Filled.Edit, contentDescription = "Administrador")
+                    }
                     IconButton(onClick = recargar) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
                     }
@@ -149,7 +157,7 @@ fun App(repositorio: Repositorio, actualizador: Actualizador) {
         },
         bottomBar = {
             NavigationBar(containerColor = Color.White) {
-                Pestana.entries.forEach { p ->
+                Pestana.entries.filter { it != Pestana.ADMIN }.forEach { p ->
                     NavigationBarItem(
                         selected = p == pestana,
                         onClick = { pestana = p },
@@ -202,6 +210,7 @@ fun App(repositorio: Repositorio, actualizador: Actualizador) {
                         Pestana.FONDO -> FondoPantalla(e.calc)
                         Pestana.PAGADO -> PagadoPantalla(e.calc)
                         Pestana.ACERCA -> AcercaPantalla(e.calc)
+                        Pestana.ADMIN -> AdminPantalla(e.calc, repositorio)
                     }
                 }
             }
