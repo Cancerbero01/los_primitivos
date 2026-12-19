@@ -21,7 +21,7 @@
   ],
   "jugadores": [
     { "id": "j1", "nombre": "Marcos", "apodo": "El Joker", "activo_desde": "2026-12-17" },
-    { "id": "j2", "nombre": "Miguel Ángel", "apodo": "El Rejpker", "activo_desde": "2026-12-17" },
+    { "id": "j2", "nombre": "Miguel Ángel", "apodo": "El mecánic", "activo_desde": "2026-12-17" },
     { "id": "j3", "nombre": "Roberto", "apodo": "Rupert", "activo_desde": "2026-12-17" },
     { "id": "j4", "nombre": "Gorka", "apodo": "Gorkia", "activo_desde": "2026-12-17" },
     { "id": "j5", "nombre": "Alberto", "apodo": "Cap Pedales", "activo_desde": "2026-12-17" }
