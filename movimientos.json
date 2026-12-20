@@ -1,10 +1,10 @@
 {
   "_ayuda": "Movimientos del fondo. importe positivo = entra dinero, negativo = sale. tipo: aportacion (con jugador), cena o ajuste. Se genera desde la pantalla Administrador de la app: copiar y pegar el fichero entero.",
   "movimientos": [
-    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j1", "importe": 20.00, "concepto": "Aportación de PRUEBA (borrar)" },
-    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j2", "importe": 10.00, "concepto": "Aportación de PRUEBA (borrar)" },
-    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j3", "importe": 20.00, "concepto": "Aportación de PRUEBA (borrar)" },
-    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j4", "importe": 5.00, "concepto": "Aportación de PRUEBA (borrar)" },
-    { "fecha": "2026-12-19", "tipo": "aportacion", "jugador": "j1", "importe": 10.00, "concepto": "marcos" }
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j1", "importe": 0.00, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j2", "importe": 0.00, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j3", "importe": 0.00, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-17", "tipo": "aportacion", "jugador": "j4", "importe": 0.00, "concepto": "Aportación de PRUEBA (borrar)" },
+    { "fecha": "2026-12-19", "tipo": "aportacion", "jugador": "j1", "importe": 0.00, "concepto": "marcos" }
   ]
 }
