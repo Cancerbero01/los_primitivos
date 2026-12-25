@@ -2,6 +2,7 @@
   "_ayuda": "Añade un bloque por sorteo (jueves y sábados). 'premios' es opcional: importe por apuesta de cada categoría (1 a 4); la 5ª (3 aciertos) vale 8 EUR fijos.",
   "sorteos": [
     {"fecha": "2026-12-17", "combinacion": [15, 19, 24, 25, 41, 46], "complementario": 13, "reintegro": 2},
-    {"fecha": "2026-12-19", "combinacion": [3, 5, 6, 10, 14, 49], "complementario": 43, "reintegro": 9, "fuente": "lotoideas"}
+    {"fecha": "2026-12-19", "combinacion": [3, 5, 6, 10, 14, 49], "complementario": 43, "reintegro": 9, "fuente": "lotoideas"},
+    {"fecha": "2026-12-24", "combinacion": [3, 7, 8, 22, 23, 27], "complementario": 47, "reintegro": 7, "fuente": "lotoideas"}
   ]
 }
