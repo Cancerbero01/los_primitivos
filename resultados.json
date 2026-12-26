@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-25",
+  "generado": "2026-12-26",
   "sorteos": [
     {
       "fecha": "2026-12-17",
@@ -273,6 +273,12 @@
       ],
       "premio_total": 0.0,
       "estado": "completo"
+    },
+    {
+      "fecha": "2026-12-26",
+      "num_apuestas": 5,
+      "coste": 5.0,
+      "estado": "pendiente_resultado"
     }
   ]
 }
